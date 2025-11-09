@@ -1,0 +1,16 @@
+From: updates@example.org
+To: security.team@example.org
+Subject: Weekly Newsletter
+Date: Mon, 02 Sep 2024 09:00:00 +0000
+Message-ID: <benign-newsletter@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hello team,
+
+Thanks for subscribing to our security weekly. This edition highlights recent
+Linux kernel hardening patches and links to the changelog. No action is
+required—this message is only an FYI.
+
+Regards,
+Security Weekly Desk

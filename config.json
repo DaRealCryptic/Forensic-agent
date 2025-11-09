@@ -1,0 +1,160 @@
+{
+  "monitor_interval": 60,
+  "log_dir": "logs",
+
+  "ioc_file": "datasets/malware_hashes.json",
+  "threat_intel": "datasets/malware_hashes.json",
+
+  "scan_locations": ["~/Downloads", "~/Documents", "/tmp"],
+  "max_size_mb": 100,
+  "email_dir": "datasets/emails",
+  "model_name": "aamoshdahal/email-phishing-distilbert-finetuned",
+
+  "ioc_feeds": {
+    "feodo_tracker": true,
+    "urlhaus": true,
+    "malwarebazaar": true,
+    "threatfox": true,
+    "phishtank": true,
+    "openphish": false
+  },
+
+  "api_keys": {
+    "abusech": "",
+    "urlhaus": "",
+    "malwarebazaar": "",
+    "threatfox": "",
+    "phishtank": ""
+  },
+
+  "malwarebazaar_selector": "100",
+  "threatfox_days": 7,
+  "malwarebazaar_signatures": ["AgentTesla", "RedLine", "Remcos"],
+  "malwarebazaar_sig_limit": 500,
+
+  "retention_days": {
+    "urls": 30,
+    "domains": 180,
+    "ips": 180,
+    "hashes": 365
+  },
+
+  "bcl_files": [],
+  "local_seed_files": ["datasets/ioc_seed.json"],
+
+  "process_monitor_verbose": false,
+
+  "network_monitor_verbose": false,
+  "network_rdns": true,
+  "network_rdns_timeout": 1.0,
+  "network_log_local_listen": true,
+  "network_private_ignore": true,
+  "network_log_cooldown_sec": 300,
+
+  "file_scanner_verbose": false,
+  "file_scanner_threads": 4,
+  "file_scanner_follow_symlinks": false,
+  "scan_exclude_globs": [
+    "*/logs/*", "*/venv/*", "*/.git/*", "*/node_modules/*", "*/__pycache__/*",
+    "/tmp/.X*-lock", "/tmp/.X11-unix/*", "/tmp/.ICE-unix/*", "/tmp/.iprt-*"
+  ],
+  "yara_enabled": true,
+  "yara_rules_dir": "rules",
+  "yara_max_size_mb": 8,
+
+  "email_parser_verbose": false,
+  "email_skip_seen": true,
+  "email_max_bytes": 26214400,
+  "email_scan_attachments": true,
+  "email_extract_html_links": true,
+
+  "email_ml_enabled": true,
+  "email_ml_model": "models/email_lr.json",
+  "email_ml_threshold": 0.65,
+
+  "threat_intel_verbose": false,
+  "threat_intel_time_window_hours": 48,
+  "threat_intel_min_score": 50,
+  "threat_intel_write_response_json": true,
+  "threat_intel_response_file": "response.json",
+
+  "alert_dispatcher": {
+    "enabled": true,
+    "watch": true,
+    "poll_interval_sec": 2,
+    "cooldown_seconds": 900,
+    "min_severity": "medium",
+
+    "critical_threshold": 85,
+    "high_threshold": 70,
+    "medium_threshold": 55,
+    "low_threshold": 40,
+
+    "destinations": {
+      "stdout": true,
+      "syslog": false,
+      "webhook": false
+    },
+
+    "syslog_config": {
+      "address": "/dev/log",
+      "port": 514,
+      "facility": "user",
+      "tag": "forensic-agent"
+    },
+
+    "webhook_config": {
+      "url": "",
+      "headers": { "Content-Type": "application/json" },
+      "verify_tls": true,
+      "timeout_sec": 5
+    }
+  },
+
+   "url_ml_enabled": true,
+   "url_ml_model": "models/url_lr.json",
+   "url_ml_threshold": 0.70,
+
+
+   "network_monitor_verbose": false,
+   "network_ml_enabled": true,
+   "network_ml_model": "models/net_lr.json",
+   "network_ml_threshold": 0.65,
+
+   "process_ml_enabled": true,
+   "process_ml_model": "models/proc_lr.json",
+   "process_ml_threshold": 0.70,
+
+   "file_ml_enabled": true,
+   "file_ml_model": "models/file_lr.json",
+   "file_ml_threshold": 0.72,
+   "ssdeep_enabled": false,
+
+   "yara_enabled": true,
+   "yara_rules_dir": "rules",
+   "yara_max_size_mb": 8,
+
+   "fs_watcher_hash_max_mb": 8,
+   "fs_watcher_verbose": false,
+   "persistence_scan_interval_sec": 30,
+   "persistence_monitor_verbose": false,
+
+   "imap_enabled": true,
+   "imap_host": "imap.gmail.com",
+   "imap_port": 993,
+   "imap_ssl": true,
+  "imap_user": "alerts@example.org",
+   "imap_password_env": "IMAP_PASSWORD",
+   "imap_mailbox": "INBOX",
+   "imap_since_days": 14,
+   "imap_mark_seen": false,
+   "imap_batch_limit": 200,
+
+  "web": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "basic_auth": { "enabled": false }
+  }
+
+
+}

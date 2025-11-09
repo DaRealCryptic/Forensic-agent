@@ -1,0 +1,16 @@
+From: "Logistics Desk" <alerts@notify-billing.support>
+To: finance@example.org
+Subject: ACTION REQUIRED: Invoice #90217 Overdue
+Date: Tue, 03 Sep 2024 14:28:00 +0000
+Message-ID: <phish-invoice@example.org>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html>
+  <body>
+    <p>Dear customer,</p>
+    <p>Your shipment will be paused unless you download the invoice within 12 hours.</p>
+    <p><a href="http://malicious-update.example/download">Download invoice</a></p>
+    <p>Thank you,<br/>Accounts Team</p>
+  </body>
+</html>

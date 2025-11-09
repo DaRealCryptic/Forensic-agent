@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Forensic Agent — Control Room</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="/static/tv.css"/>
+</head>
+<body>
+  <div class="tv-frame">
+    <div class="screen-glow">
+      <div class="screen">
+        <header class="top-bar">
+          <div>
+            <h1>Forensic Agent</h1>
+            <p class="subtitle">Control Room Monitor</p>
+          </div>
+          <div class="status-stack">
+            <span class="indicator"></span>
+            <span class="indicator-label" id="now">--:--</span>
+            <button class="btn" id="refreshBtn">Refresh</button>
+          </div>
+        </header>
+
+        <section class="grid triple">
+          <article class="panel">
+            <h3>IOC Reservoir</h3>
+            <div id="ioc">loading…</div>
+          </article>
+          <article class="panel">
+            <h3>Collector Inputs</h3>
+            <div id="sources">loading…</div>
+          </article>
+          <article class="panel">
+            <h3>Incident Queue</h3>
+            <div id="incidents">loading…</div>
+          </article>
+        </section>
+
+        <nav class="tabs" id="feedTabs">
+          <button class="tab active" data-feed="network">Network</button>
+          <button class="tab" data-feed="process">Process</button>
+          <button class="tab" data-feed="file">File</button>
+          <button class="tab" data-feed="email">Email</button>
+          <button class="tab" data-feed="persistence">Persistence</button>
+          <button class="tab" data-feed="alert">Alerts</button>
+        </nav>
+
+        <section class="panel feed-panel" id="feedPanel">
+          <h4 id="feedTitle">Network Feed</h4>
+          <div class="table-scroll">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Status</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="feedTableBody">
+                <tr><td colspan="3"><small>loading…</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+<script>
+const qs = (id) => document.getElementById(id);
+const refreshBtn = document.getElementById('refreshBtn');
+const tabs = document.querySelectorAll('.tab');
+const feedTitle = qs('feedTitle');
+const feedTableBody = qs('feedTableBody');
+const FEEDS = ['network', 'process', 'file', 'email', 'persistence', 'alert'];
+let activeFeed = 'network';
+
+function fmt(obj) {
+  try {
+    return JSON.stringify(obj, null, 2);
+  } catch (e) {
+    return String(obj);
+  }
+}
+
+async function fetchJSON(url, opts = {}) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+function renderTableRows(items) {
+  if (!items || !items.length) {
+    return '<tr><td colspan="3"><small>no data</small></td></tr>';
+  }
+  return items.slice(-50).reverse().map((row) => {
+    const ts = row.timestamp || row.time || '---';
+    const status = row.status || row.event || row.label || '';
+    const detail = fmt(row);
+    return `<tr><td>${ts}</td><td>${status}</td><td><pre>${detail}</pre></td></tr>`;
+  }).join('');
+}
+
+async function loadOverview() {
+  const data = await fetchJSON('/api/overview');
+  const iocStats = await fetchJSON('/api/ioc/stats');
+
+  qs('ioc').innerHTML = `
+    <div class="pill-group">
+      <span class="pill">${iocStats.counts.ips} IPs</span>
+      <span class="pill">${iocStats.counts.domains} domains</span>
+      <span class="pill">${iocStats.counts.urls} URLs</span>
+      <span class="pill">${iocStats.counts.hashes} hashes</span>
+    </div>
+    <small>db mtime: ${iocStats.db_mtime || '-'}</small>`;
+
+  let s = '<table><tr><th>Source</th><th>Status</th><th>Size</th><th>mtime</th></tr>';
+  for (const [k, v] of Object.entries(data.sources)) {
+    s += `<tr><td>${k}</td><td>${v.exists ? 'online' : 'offline'}</td><td>${v.size_bytes}</td><td><small>${v.mtime || '-'}</small></td></tr>`;
+  }
+  s += '</table>';
+  qs('sources').innerHTML = s;
+
+  const inc = await fetchJSON('/api/incidents');
+  qs('incidents').innerHTML = `
+    <small>${inc.items?.length || 0} item(s)</small>
+    <pre>${fmt((inc.items || []).slice(0, 5))}</pre>`;
+
+  qs('now').textContent = new Date().toLocaleString();
+}
+
+async function loadFeed(name) {
+  try {
+    const data = await fetchJSON(`/api/logs/${name}?tail=100`);
+    feedTitle.textContent = `${name.charAt(0).toUpperCase()}${name.slice(1)} Feed`;
+    feedTableBody.innerHTML = renderTableRows(data.items || []);
+  } catch (e) {
+    feedTableBody.innerHTML = `<tr><td colspan="3"><small>${e}</small></td></tr>`;
+  }
+}
+
+async function refresh() {
+  try {
+    await loadOverview();
+  } catch (e) {
+    qs('now').textContent = 'offline';
+  }
+  loadFeed(activeFeed);
+}
+
+if (refreshBtn) {
+  refreshBtn.addEventListener('click', refresh);
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    tabs.forEach((t) => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeFeed = tab.dataset.feed;
+    loadFeed(activeFeed);
+  });
+});
+
+refresh();
+setInterval(refresh, 7000);
+</script>
+</body>
+</html>

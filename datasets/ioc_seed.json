@@ -1,0 +1,24 @@
+{
+  "ips": [
+    "203.0.113.42",
+    "198.51.100.24"
+  ],
+  "domains": [
+    "malicious-example.test",
+    "phish.badactor.example"
+  ],
+  "urls": [
+    "http://malicious-example.test/login",
+    "https://phish.badactor.example/reset?token=sample"
+  ],
+  "hashes": [
+    {
+      "hash": "7ef5a1f3726a70d2d6f0b63c7c0f6371f9c36b15c9bf6d743f67c2fcb659b5e1",
+      "hash_type": "sha256"
+    },
+    {
+      "hash": "f2d3c3f55e4bfa1d72c3f122573c2dade86f7c8e7d6ce1ab054b1f2cda4b5979",
+      "hash_type": "sha256"
+    }
+  ]
+}
